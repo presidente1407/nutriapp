@@ -1,6 +1,6 @@
 // Service worker: rende l'app utilizzabile offline.
 // Incrementa VERSIONE a ogni rilascio per aggiornare la cache.
-const VERSIONE = 'nutriapp-v2';
+const VERSIONE = 'nutriapp-v4';
 
 const FILE_APP = [
   './',
@@ -11,7 +11,12 @@ const FILE_APP = [
   'js/nutrienti.js',
   'js/off.js',
   'js/scanner.js',
+  'js/ui.js',
+  'js/ricette.js',
+  'vendor/zxing/zxing-reader.js',
+  'vendor/zxing/zxing_reader.wasm',
   'data/alimenti-base.json',
+  'data/ricette-base.json',
   'manifest.webmanifest',
   'icons/icon.svg',
   'icons/icon-192.png',
@@ -20,7 +25,13 @@ const FILE_APP = [
 ];
 
 self.addEventListener('install', (e) => {
-  e.waitUntil(caches.open(VERSIONE).then((c) => c.addAll(FILE_APP)).then(() => self.skipWaiting()));
+  // cache: 'reload' = scarica dal server, ignorando la cache HTTP del browser
+  // (altrimenti una nuova versione potrebbe salvare file vecchi)
+  e.waitUntil(
+    caches.open(VERSIONE)
+      .then((c) => c.addAll(FILE_APP.map((u) => new Request(u, { cache: 'reload' }))))
+      .then(() => self.skipWaiting()),
+  );
 });
 
 self.addEventListener('activate', (e) => {
@@ -43,7 +54,8 @@ self.addEventListener('fetch', (e) => {
     const cache = await caches.open(VERSIONE);
     const chiave = req.mode === 'navigate' ? 'index.html' : req;
     const inCache = await cache.match(chiave, { ignoreSearch: req.mode === 'navigate' });
-    const rete = fetch(req)
+    // no-cache: il browser ricontrolla col server (risposta 304 leggera se il file non è cambiato)
+    const rete = fetch(req.url, { cache: 'no-cache', credentials: 'same-origin' })
       .then((r) => {
         if (r.ok && r.type === 'basic') cache.put(chiave, r.clone());
         return r;

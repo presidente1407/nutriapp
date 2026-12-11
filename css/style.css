@@ -236,3 +236,54 @@ dialog.scanner::backdrop { background: #000; }
   background: rgb(255 255 255 / .95); color: #111; border: 0;
 }
 .vuoto-codice p { margin: 0 0 10px; }
+
+/* ---- Ricette ---- */
+.tabbar { grid-template-columns: repeat(4, 1fr); }
+.filtri { padding: 0; }
+.filtri summary { padding: 12px 14px; font-weight: 600; cursor: pointer; min-height: 44px; }
+.filtri summary span { color: var(--verde); font-weight: 400; font-size: .9rem; }
+.filtri > div { padding: 0 14px 14px; }
+.chips-titolo { margin: 10px 0 6px; font-size: .75rem; text-transform: uppercase; letter-spacing: .04em; color: var(--testo-2); }
+.chip {
+  min-height: 36px; padding: 4px 12px; border-radius: 99px; font-size: .9rem;
+  border: 1px solid var(--bordo); background: var(--sfondo);
+}
+.chip small { color: var(--testo-2); }
+.chip[aria-pressed="true"] { background: var(--verde); border-color: var(--verde); color: #fff; }
+.chip[aria-pressed="true"] small { color: inherit; opacity: .85; }
+@media (prefers-color-scheme: dark) { .chip[aria-pressed="true"] { color: #0d1f15; } }
+.filtri .btn-piccolo { margin-top: 12px; }
+.tags { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 4px; }
+.tag { font-size: .7rem; padding: 1px 7px; border-radius: 6px; background: var(--verde-chiaro); color: var(--verde); white-space: nowrap; }
+.riga.ricetta { align-items: flex-start; }
+.riga.ricetta .n div:first-child { white-space: normal; font-weight: 600; }
+.riga.ricetta .k { text-align: right; color: var(--testo); font-weight: 600; }
+.riga.ricetta .k small { display: block; font-weight: 400; color: var(--testo-2); font-size: .7rem; }
+.ric-corpo h3 { font-size: 1rem; margin: 16px 0 6px; }
+.ric-corpo .evidenza { margin-top: 10px; background: var(--verde-chiaro); border: 0; }
+.ric-corpo .evidenza small { color: var(--testo-2); }
+.riga-titolo { display: flex; align-items: center; justify-content: space-between; margin-top: 10px; }
+.riga-titolo h3 { margin: 0; }
+.stepper { display: flex; align-items: center; gap: 8px; }
+.stepper .icon-btn { width: 36px; height: 36px; font-size: 1.2rem; }
+.ingr { list-style: none; margin: 6px 0 0; padding: 0; }
+.ingr li { display: flex; justify-content: space-between; gap: 10px; padding: 7px 0; border-bottom: 1px solid var(--bordo); }
+.passi { margin: 6px 0 0; padding-left: 22px; }
+.passi li + li { margin-top: 6px; }
+.gruppo { border: 1px solid var(--bordo); border-radius: 10px; padding: 8px 12px 12px; margin: 0; min-width: 0; }
+.gruppo legend { font-size: .85rem; color: var(--testo-2); padding: 0 4px; }
+.checks { display: flex; flex-wrap: wrap; gap: 4px 14px; }
+.check { display: flex; align-items: center; gap: 6px; min-height: 36px; }
+.check input { width: 20px; height: 20px; accent-color: var(--verde); }
+.ed-ingr { list-style: none; margin: 0 0 8px; padding: 0; }
+.ed-ingr li { display: flex; align-items: center; gap: 6px; padding: 6px 0; border-bottom: 1px solid var(--bordo); }
+.ed-ingr .n { flex: 1; min-width: 0; font-size: .9rem; }
+.ed-ingr input { width: 64px; min-height: 36px; padding: 4px 8px; text-align: right; border: 1px solid var(--bordo); border-radius: 8px; background: var(--card); }
+.ed-cerca, textarea {
+  width: 100%; min-height: 44px; padding: 8px 12px; font: inherit; font-size: 1rem; color: var(--testo);
+  border: 1px solid var(--bordo); border-radius: 10px; background: var(--card);
+}
+#ed-risultati:empty { display: none; }
+#ed-risultati { margin-top: 6px; }
+.fonte.ricetta { background: #e8e3ff; color: #4b3a9e; }
+@media (prefers-color-scheme: dark) { .fonte.ricetta { background: #2d2650; color: #c9bdff; } }

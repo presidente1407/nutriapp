@@ -2,9 +2,10 @@
 // Store:
 //   alimenti : alimenti custom e prodotti Open Food Facts salvati (keyPath id)
 //   diario   : voci del diario (autoIncrement, indice "data" = 'YYYY-MM-DD')
+//   ricette  : ricette personali (keyPath id)
 
 const DB_NAME = 'nutriapp';
-const DB_VERSION = 1;
+const DB_VERSION = 2;
 
 let dbPromise = null;
 
@@ -22,8 +23,14 @@ function apri() {
           const s = db.createObjectStore('diario', { keyPath: 'id', autoIncrement: true });
           s.createIndex('data', 'data');
         }
+        if (!db.objectStoreNames.contains('ricette')) {
+          db.createObjectStore('ricette', { keyPath: 'id' });
+        }
       };
-      r.onsuccess = () => resolve(r.result);
+      r.onsuccess = () => {
+        r.result.onversionchange = () => r.result.close();
+        resolve(r.result);
+      };
       r.onerror = () => reject(r.error);
       r.onblocked = () => reject(new Error('Database bloccato: chiudi le altre schede di NutriApp.'));
     });

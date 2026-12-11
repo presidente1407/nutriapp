@@ -4,35 +4,11 @@ import {
 } from './nutrienti.js';
 import { cercaOFF, prodottoOFF } from './off.js';
 import { scannerSupportato, avviaScanner } from './scanner.js';
+import {
+  $, esc, nomePasto, nuovoId, pastoDefault, dataBreve, toast,
+} from './ui.js';
+import { initRicette, renderRicette, ricetteComeAlimenti } from './ricette.js';
 
-// ---------- utilità ----------
-const $ = (s, el = document) => el.querySelector(s);
-const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => (
-  { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const nomePasto = (k) => PASTI.find((p) => p.k === k)?.label ?? k;
-const nuovoId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
-
-function pastoDefault() {
-  const h = new Date().getHours();
-  if (h < 11) return 'colazione';
-  if (h < 15) return 'pranzo';
-  if (h < 18) return 'spuntini';
-  return 'cena';
-}
-
-function dataBreve(iso) {
-  const [y, m, g] = iso.split('-').map(Number);
-  return new Date(y, m - 1, g).toLocaleDateString('it-IT', { day: 'numeric', month: 'short' });
-}
-
-let toastTimer;
-function toast(msg) {
-  const t = $('#toast');
-  t.textContent = msg;
-  t.classList.add('vis');
-  clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => t.classList.remove('vis'), 2500);
-}
 
 // ---------- stato ----------
 const stato = {
@@ -49,7 +25,7 @@ const registro = new Map(); // id alimento -> alimento, per i click sulle liste
 let offController = null;
 
 // ---------- navigazione ----------
-const TITOLI = { diario: 'Diario', aggiungi: 'Aggiungi', alimenti: 'I miei alimenti' };
+const TITOLI = { diario: 'Diario', aggiungi: 'Aggiungi', ricette: 'Ricette', alimenti: 'I miei alimenti' };
 
 function vai(vista) {
   stato.vista = vista;
@@ -63,6 +39,7 @@ function vai(vista) {
   $('#titolo').textContent = titolo;
   if (vista === 'diario') renderDiario();
   if (vista === 'alimenti') renderAlimenti();
+  if (vista === 'ricette') renderRicette();
   if (vista === 'aggiungi') {
     $('#sel-pasto').value = stato.pastoScelto;
     renderLocali();
@@ -71,6 +48,15 @@ function vai(vista) {
 }
 
 // ---------- diario ----------
+function quantita(v) {
+  const a = v.alimento;
+  if (a.fonte === 'ricetta' && a.porzione) {
+    const p = v.grammi / a.porzione;
+    return `${fmt(p, 1)} porz. (${fmt(v.grammi, 0)} g)`;
+  }
+  return `${fmt(v.grammi, 1)} g`;
+}
+
 async function renderDiario() {
   const voci = await db.perIndice('diario', 'data', stato.data);
   voci.sort((a, b) => a.creato - b.creato);
@@ -118,7 +104,7 @@ async function renderDiario() {
     const righe = vp.map((v) => {
       const kc = scala(v.alimento.per100, v.grammi).kcal;
       return `<li><button type="button" class="voce" data-voce="${v.id}">
-        <div class="n"><div>${esc(v.alimento.nome)}</div><small>${fmt(v.grammi, 1)} g${v.alimento.marca ? ' · ' + esc(v.alimento.marca) : ''}</small></div>
+        <div class="n"><div>${esc(v.alimento.nome)}</div><small>${quantita(v)}${v.alimento.marca ? ' · ' + esc(v.alimento.marca) : ''}</small></div>
         <span class="k">${fmt(kc, 0)} kcal</span></button></li>`;
     }).join('');
     return `<section class="card pasto">
@@ -136,7 +122,8 @@ async function renderDiario() {
 function rigaAlimento(a, dettaglio = '') {
   registro.set(a.id, a);
   const badge = a.fonte === 'off' ? '<span class="fonte off">OFF</span>'
-    : a.fonte === 'custom' ? '<span class="fonte custom">MIO</span>' : '';
+    : a.fonte === 'custom' ? '<span class="fonte custom">MIO</span>'
+    : a.fonte === 'ricetta' ? '<span class="fonte ricetta">RICETTA</span>' : '';
   const sotto = [a.marca, dettaglio].filter(Boolean).map(esc).join(' · ');
   return `<li><button type="button" class="riga" data-ali="${esc(a.id)}">
     <div class="n"><div>${esc(a.nome)}</div><small>${badge}${sotto}</small></div>
@@ -166,7 +153,7 @@ async function renderLocali() {
   }
 
   const parole = q.split(/\s+/);
-  const candidati = [...stato.personali, ...stato.base];
+  const candidati = [...stato.personali, ...ricetteComeAlimenti(), ...stato.base];
   const trovati = candidati
     .map((a) => {
       const testo = normalizza(`${a.nome} ${a.marca || ''} ${a.codice || ''}`);
@@ -264,8 +251,8 @@ async function cercaCodice(codice) {
 
 let fermaScanner = null;
 async function apriScanner() {
-  if (!(await scannerSupportato())) {
-    toast('Questo browser non legge i codici a barre: scrivi il numero sotto il codice e premi Cerca.');
+  if (!scannerSupportato()) {
+    toast('Fotocamera non disponibile in questo browser: scrivi il numero sotto il codice e premi Cerca.');
     $('#q').focus();
     return;
   }
@@ -283,7 +270,8 @@ async function apriScanner() {
   } catch (err) {
     $('#scan-msg').textContent = err.name === 'NotAllowedError'
       ? 'Permesso fotocamera negato: abilitalo nelle impostazioni del browser per questo sito.'
-      : `Fotocamera non disponibile (${err.message}).`;
+      : err.name === "NotFoundError" ? "Nessuna fotocamera trovata su questo dispositivo."
+      : `Scansione non disponibile (${err.message}).`;
   }
 }
 
@@ -306,7 +294,7 @@ function aggiornaTabella() {
 function apriPorzione(alimento, voce = null) {
   if (!alimento) return;
   stato.porzione = { alimento, voce };
-  const fonte = { base: 'Alimenti base', off: 'Open Food Facts', custom: 'Mio alimento' }[alimento.fonte] ?? '';
+  const fonte = { base: 'Alimenti base', off: 'Open Food Facts', custom: 'Mio alimento', ricetta: 'Calcolata dagli ingredienti' }[alimento.fonte] ?? '';
   $('#por-nome').textContent = alimento.nome;
   $('#por-info').textContent = [alimento.marca, fonte].filter(Boolean).join(' · ');
   $('#por-grammi').value = String(voce?.grammi ?? alimento.porzione ?? 100).replace('.', ',');
@@ -544,6 +532,13 @@ async function avvio() {
   } catch (err) {
     toast(`Archivio non disponibile: ${err.message}`);
   }
+
+  await initRicette({
+    alimentiBase: () => stato.base,
+    // ingredienti: alimenti personali (custom e OFF salvati) + alimenti base
+    alimentiPerIngredienti: () => [...stato.personali, ...stato.base],
+    aggiungiAlDiario: (alimento) => apriPorzione(alimento),
+  });
 
   vai('diario');
   richiediPersistenza();

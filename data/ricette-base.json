@@ -1,0 +1,126 @@
+{
+  "versione": 1,
+  "nota": "Ricette suggerite. Ingredienti in grammi a crudo, riferiti agli id di alimenti-base.json. I valori nutrizionali sono calcolati dall'app. Sale, spezie ed erbe aromatiche non sono conteggiati.",
+  "ricette": [
+    {
+      "id": "porridge-banana", "nome": "Porridge di avena e banana", "porzioni": 1, "tempo": 10,
+      "pasti": ["colazione"], "diete": ["vegetariana"],
+      "ingredienti": [["avena-fiocchi", 50], ["latte-ps", 200], ["banana", 60], ["miele", 5]],
+      "procedimento": ["Scalda il latte in un pentolino con i fiocchi d'avena.", "Cuoci 4-5 minuti mescolando finché diventa cremoso.", "Servi con la banana a rondelle e un filo di miele."]
+    },
+    {
+      "id": "yogurt-frutti-bosco", "nome": "Yogurt greco, mirtilli e mandorle", "porzioni": 1, "tempo": 5,
+      "pasti": ["colazione", "spuntini"], "diete": ["vegetariana", "senza_glutine"],
+      "ingredienti": [["yogurt-greco-0", 170], ["mirtilli", 80], ["mandorle", 15], ["miele", 5]],
+      "procedimento": ["Versa lo yogurt in una ciotola.", "Aggiungi i mirtilli, le mandorle tritate grossolanamente e il miele."]
+    },
+    {
+      "id": "uova-spinaci", "nome": "Uova strapazzate con spinaci e pane integrale", "porzioni": 1, "tempo": 10,
+      "pasti": ["colazione", "cena"], "diete": ["vegetariana", "senza_lattosio"],
+      "ingredienti": [["uovo", 120], ["spinaci", 100], ["olio-evo", 5], ["pane-integrale", 40]],
+      "procedimento": ["Salta gli spinaci in padella con l'olio per 2 minuti.", "Aggiungi le uova sbattute e mescola a fuoco basso finché si rapprendono.", "Servi con il pane integrale tostato."]
+    },
+    {
+      "id": "toast-avocado-uovo", "nome": "Toast integrale con avocado e uovo", "porzioni": 1, "tempo": 10,
+      "pasti": ["colazione", "spuntini"], "diete": ["vegetariana", "senza_lattosio"],
+      "ingredienti": [["pane-integrale", 60], ["avocado", 60], ["uovo", 60], ["limone-succo", 5]],
+      "procedimento": ["Tosta il pane.", "Schiaccia l'avocado con il limone e spalmalo sul pane.", "Completa con l'uovo in camicia o sodo a fette."]
+    },
+    {
+      "id": "pasta-pomodoro", "nome": "Pasta al pomodoro e basilico", "porzioni": 2, "tempo": 20,
+      "pasti": ["pranzo", "cena"], "diete": ["vegetariana"],
+      "ingredienti": [["pasta-semola", 160], ["passata-pomodoro", 300], ["cipolla", 40], ["olio-evo", 20], ["parmigiano", 20]],
+      "procedimento": ["Fai appassire la cipolla tritata nell'olio.", "Aggiungi la passata e cuoci 10-15 minuti; aggiusta di sale.", "Cuoci la pasta, scolala al dente e saltala nel sugo con il basilico.", "Servi con il parmigiano."]
+    },
+    {
+      "id": "pasta-ceci", "nome": "Pasta e ceci", "porzioni": 2, "tempo": 25,
+      "pasti": ["pranzo", "cena"], "diete": ["vegetariana", "vegana", "senza_lattosio"],
+      "ingredienti": [["pasta-semola", 120], ["ceci-scatola", 240], ["passata-pomodoro", 100], ["cipolla", 50], ["olio-evo", 15]],
+      "procedimento": ["Soffriggi la cipolla nell'olio, aggiungi ceci e passata.", "Unisci 600 ml di acqua calda e porta a bollore.", "Frulla metà dei ceci per una consistenza cremosa.", "Cuoci la pasta direttamente nella minestra, aggiungendo acqua se serve."]
+    },
+    {
+      "id": "risotto-funghi", "nome": "Risotto ai funghi", "porzioni": 2, "tempo": 30,
+      "pasti": ["pranzo", "cena"], "diete": ["vegetariana", "senza_glutine"],
+      "ingredienti": [["riso-bianco", 160], ["funghi-champignon", 250], ["cipolla", 50], ["olio-evo", 10], ["burro", 15], ["parmigiano", 20]],
+      "procedimento": ["Rosola la cipolla nell'olio, aggiungi i funghi a fette e cuoci 5 minuti.", "Tosta il riso, poi bagna con brodo vegetale caldo poco alla volta.", "A cottura (circa 17 minuti) manteca con burro e parmigiano."]
+    },
+    {
+      "id": "insalata-riso-tonno", "nome": "Insalata di riso con tonno e verdure", "porzioni": 2, "tempo": 25,
+      "pasti": ["pranzo"], "diete": ["senza_glutine", "senza_lattosio"],
+      "ingredienti": [["riso-bianco", 140], ["tonno-naturale", 120], ["pomodoro", 150], ["peperone", 100], ["olio-evo", 20]],
+      "procedimento": ["Lessa il riso, scolalo e raffreddalo sotto l'acqua.", "Taglia pomodoro e peperone a cubetti.", "Unisci tutto con il tonno sgocciolato e condisci con l'olio."]
+    },
+    {
+      "id": "fagioli-tonno", "nome": "Fagioli, tonno e cipolla", "porzioni": 2, "tempo": 10,
+      "pasti": ["pranzo", "cena"], "diete": ["senza_glutine", "senza_lattosio"],
+      "ingredienti": [["cannellini-scatola", 400], ["tonno-naturale", 120], ["cipolla", 60], ["olio-evo", 15]],
+      "procedimento": ["Sciacqua e sgocciola i fagioli.", "Affetta sottile la cipolla (meglio rossa di Tropea).", "Unisci con il tonno, condisci con olio, sale e pepe."]
+    },
+    {
+      "id": "insalata-greca", "nome": "Insalata greca", "porzioni": 2, "tempo": 10,
+      "pasti": ["pranzo", "cena"], "diete": ["vegetariana", "senza_glutine"],
+      "ingredienti": [["pomodoro", 300], ["peperone", 100], ["cipolla", 40], ["feta", 150], ["olio-evo", 20]],
+      "procedimento": ["Taglia a pezzi pomodori e peperone, affetta la cipolla.", "Aggiungi la feta a cubetti, origano e olio."]
+    },
+    {
+      "id": "pollo-limone-zucchine", "nome": "Petto di pollo al limone con zucchine", "porzioni": 2, "tempo": 20,
+      "pasti": ["pranzo", "cena"], "diete": ["senza_glutine", "senza_lattosio"],
+      "ingredienti": [["petto-pollo", 300], ["zucchina", 400], ["olio-evo", 20], ["limone-succo", 30]],
+      "procedimento": ["Taglia le zucchine a rondelle e saltale in padella con metà dell'olio.", "Cuoci il pollo a fette nell'olio rimasto, 4 minuti per lato.", "Sfuma con il succo di limone e servi con le zucchine."]
+    },
+    {
+      "id": "salmone-patate", "nome": "Salmone al forno con patate", "porzioni": 2, "tempo": 40,
+      "pasti": ["cena"], "diete": ["senza_glutine", "senza_lattosio"],
+      "ingredienti": [["salmone", 300], ["patate", 400], ["olio-evo", 15], ["limone-succo", 20]],
+      "procedimento": ["Taglia le patate a spicchi, condisci con l'olio e inforna a 200 °C per 20 minuti.", "Aggiungi il salmone con il limone e cuoci altri 12-15 minuti."]
+    },
+    {
+      "id": "merluzzo-pomodoro", "nome": "Merluzzo in umido al pomodoro", "porzioni": 2, "tempo": 25,
+      "pasti": ["cena"], "diete": ["senza_glutine", "senza_lattosio"],
+      "ingredienti": [["merluzzo", 350], ["passata-pomodoro", 250], ["cipolla", 50], ["olio-evo", 15]],
+      "procedimento": ["Fai appassire la cipolla nell'olio, aggiungi la passata e cuoci 5 minuti.", "Adagia il merluzzo nel sugo, copri e cuoci 10-12 minuti.", "Completa con prezzemolo tritato."]
+    },
+    {
+      "id": "frittata-zucchine", "nome": "Frittata di zucchine", "porzioni": 2, "tempo": 20,
+      "pasti": ["cena"], "diete": ["vegetariana", "senza_glutine"],
+      "ingredienti": [["uovo", 240], ["zucchina", 300], ["parmigiano", 20], ["olio-evo", 10]],
+      "procedimento": ["Salta le zucchine a rondelle nell'olio finché sono morbide.", "Versa le uova sbattute con il parmigiano.", "Cuoci a fuoco basso coperto, poi gira la frittata e completa la cottura."]
+    },
+    {
+      "id": "tofu-verdure-riso", "nome": "Tofu saltato con verdure e riso", "porzioni": 2, "tempo": 25,
+      "pasti": ["pranzo", "cena"], "diete": ["vegetariana", "vegana", "senza_glutine", "senza_lattosio"],
+      "ingredienti": [["tofu", 300], ["peperone", 150], ["zucchina", 200], ["carota", 100], ["riso-bianco", 120], ["olio-evo", 15]],
+      "procedimento": ["Lessa il riso.", "Rosola il tofu a cubetti nell'olio finché è dorato, poi toglilo.", "Salta le verdure a listarelle a fuoco vivo, rimetti il tofu e servi con il riso."]
+    },
+    {
+      "id": "vellutata-carote-lenticchie", "nome": "Vellutata di carote e lenticchie rosse", "porzioni": 2, "tempo": 30,
+      "pasti": ["pranzo", "cena"], "diete": ["vegetariana", "vegana", "senza_glutine", "senza_lattosio"],
+      "ingredienti": [["lenticchie-secche", 100], ["carota", 300], ["patate", 150], ["cipolla", 60], ["olio-evo", 15]],
+      "procedimento": ["Rosola la cipolla nell'olio, aggiungi carote e patate a pezzi e le lenticchie sciacquate.", "Copri con 800 ml di acqua o brodo e cuoci 20 minuti.", "Frulla fino a ottenere una crema e regola di sale."]
+    },
+    {
+      "id": "burger-insalata", "nome": "Burger di manzo con insalata", "porzioni": 2, "tempo": 20,
+      "pasti": ["cena"], "diete": ["senza_lattosio"],
+      "ingredienti": [["manzo-macinato-magro", 300], ["pane-comune", 100], ["lattuga", 60], ["pomodoro", 120], ["olio-evo", 5]],
+      "procedimento": ["Forma due hamburger con la carne e cuocili su piastra calda 4 minuti per lato.", "Scalda il pane e farciscilo con lattuga, pomodoro e la carne."]
+    },
+    {
+      "id": "parmigiana-leggera", "nome": "Parmigiana di melanzane leggera (al forno)", "porzioni": 4, "tempo": 60,
+      "pasti": ["pranzo", "cena"], "diete": ["vegetariana", "senza_glutine"],
+      "ingredienti": [["melanzana", 800], ["passata-pomodoro", 500], ["mozzarella", 250], ["parmigiano", 40], ["olio-evo", 20]],
+      "procedimento": ["Affetta le melanzane, spennellale d'olio e grigliale o cuocile in forno 15 minuti.", "Alterna in teglia strati di melanzane, passata, mozzarella e parmigiano.", "Cuoci a 190 °C per 30 minuti e lascia riposare prima di servire."]
+    },
+    {
+      "id": "hummus-carote", "nome": "Hummus di ceci con carote", "porzioni": 4, "tempo": 10,
+      "pasti": ["spuntini"], "diete": ["vegetariana", "vegana", "senza_glutine", "senza_lattosio"],
+      "ingredienti": [["ceci-scatola", 400], ["olio-evo", 30], ["limone-succo", 30], ["carota", 400]],
+      "procedimento": ["Frulla i ceci con olio, limone, un pizzico di sale e acqua fredda fino a crema liscia (a piacere aglio e cumino).", "Servi con le carote tagliate a bastoncini."]
+    },
+    {
+      "id": "fiocchi-mela-noci", "nome": "Fiocchi di latte con mela e noci", "porzioni": 1, "tempo": 5,
+      "pasti": ["spuntini", "colazione"], "diete": ["vegetariana", "senza_glutine"],
+      "ingredienti": [["fiocchi-latte", 150], ["mela", 120], ["noci", 15]],
+      "procedimento": ["Taglia la mela a cubetti.", "Uniscila ai fiocchi di latte con le noci spezzettate e un pizzico di cannella."]
+    }
+  ]
+}

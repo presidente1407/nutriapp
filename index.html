@@ -52,6 +52,20 @@
       <div id="risultati-off"></div>
     </section>
 
+    <!-- ===== Ricette ===== -->
+    <section id="vista-ricette" class="vista" hidden>
+      <div class="cerca">
+        <input id="r-q" type="search" placeholder="Cerca ricetta o ingrediente" autocomplete="off" enterkeyhint="search">
+        <button type="button" class="btn btn-pieno" data-azione="nuova-ricetta">+ Nuova</button>
+      </div>
+      <details class="card filtri">
+        <summary>Filtri <span id="r-nfiltri"></span></summary>
+        <div id="r-chips"></div>
+      </details>
+      <p class="nota" id="r-conteggio"></p>
+      <ul class="lista" id="r-lista"></ul>
+    </section>
+
     <!-- ===== Alimenti personali ===== -->
     <section id="vista-alimenti" class="vista" hidden>
       <button type="button" class="btn btn-pieno btn-largo" data-azione="nuovo-alimento">+ Nuovo alimento</button>
@@ -62,6 +76,7 @@
   <nav class="tabbar" aria-label="Sezioni">
     <button type="button" data-vista="diario" aria-current="page"><span aria-hidden="true">📅</span>Diario</button>
     <button type="button" data-vista="aggiungi"><span aria-hidden="true">＋</span>Aggiungi</button>
+    <button type="button" data-vista="ricette"><span aria-hidden="true">🍲</span>Ricette</button>
     <button type="button" data-vista="alimenti"><span aria-hidden="true">🥕</span>Alimenti</button>
   </nav>
 
@@ -99,6 +114,47 @@
       <p class="sotto">Valori per 100 g</p>
       <div id="ali-campi" class="griglia"></div>
       <p class="errore" id="ali-errore" role="alert"></p>
+      <div class="azioni">
+        <button type="button" class="btn" data-chiudi>Annulla</button>
+        <button type="submit" class="btn btn-pieno">Salva</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Dettaglio ricetta -->
+  <dialog id="dlg-ricetta" class="sheet">
+    <form method="dialog">
+      <div id="ric-corpo" class="ric-corpo"></div>
+      <div class="azioni">
+        <button type="button" class="btn btn-rosso" id="ric-elimina" data-azione="ricetta-elimina" hidden>Elimina</button>
+        <button type="button" class="btn" id="ric-modifica" data-azione="ricetta-modifica">Modifica</button>
+        <button type="button" class="btn btn-pieno" data-azione="ricetta-diario">Aggiungi al diario</button>
+      </div>
+      <button type="button" class="btn btn-largo" data-chiudi>Chiudi</button>
+    </form>
+  </dialog>
+
+  <!-- Editor ricetta personale -->
+  <dialog id="dlg-editor" class="sheet">
+    <form method="dialog" id="form-ricetta" novalidate>
+      <h2 id="ed-titolo">Nuova ricetta</h2>
+      <label class="campo"><span>Nome *</span><input name="nome" autocomplete="off" required></label>
+      <div class="griglia">
+        <label class="campo"><span>Porzioni *</span><input name="porzioni" inputmode="numeric" autocomplete="off"></label>
+        <label class="campo"><span>Tempo (min)</span><input name="tempo" inputmode="numeric" autocomplete="off"></label>
+      </div>
+      <fieldset class="gruppo"><legend>Adatta a</legend><div class="checks" id="ed-pasti"></div></fieldset>
+      <fieldset class="gruppo"><legend>Dieta (indicala tu)</legend><div class="checks" id="ed-diete"></div></fieldset>
+      <fieldset class="gruppo">
+        <legend>Ingredienti (grammi a crudo)</legend>
+        <ul class="ed-ingr" id="ed-ingr"></ul>
+        <input id="ed-cerca" type="search" class="ed-cerca" placeholder="Aggiungi ingrediente: cerca…" autocomplete="off" enterkeyhint="done">
+        <ul class="lista" id="ed-risultati"></ul>
+        <p class="nota" id="ed-totale"></p>
+      </fieldset>
+      <label class="campo"><span>Preparazione (un passaggio per riga)</span>
+        <textarea name="procedimento" rows="5"></textarea></label>
+      <p class="errore" id="ed-errore" role="alert"></p>
       <div class="azioni">
         <button type="button" class="btn" data-chiudi>Annulla</button>
         <button type="submit" class="btn btn-pieno">Salva</button>
