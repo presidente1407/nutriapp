@@ -50,13 +50,15 @@ export async function cercaOFF(testo, signal) {
     .filter((a) => a.per100.kcal != null);
 }
 
-/** Cerca un prodotto per codice a barre. Restituisce null se non trovato. */
+/**
+ * Cerca un prodotto per codice a barre. Restituisce null se non trovato.
+ * Il prodotto può avere per100.kcal null se su OFF mancano i valori nutrizionali.
+ */
 export async function prodottoOFF(codice, signal) {
   const r = await fetch(`${BASE}/api/v2/product/${encodeURIComponent(codice)}.json?fields=${CAMPI}`, { signal });
   if (r.status === 404) return null;
   if (!r.ok) throw new Error(`Errore ${r.status}`);
   const j = await r.json();
   if (j.status !== 1 || !j.product) return null;
-  const a = daOFF({ ...j.product, code: j.product.code || codice });
-  return a.per100.kcal == null ? null : a;
+  return daOFF({ ...j.product, code: j.product.code || codice });
 }

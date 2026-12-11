@@ -3,6 +3,7 @@ import {
   NUTRIENTI, PASTI, scala, somma, parseNum, fmt, normalizza, dataISO, spostaGiorni,
 } from './nutrienti.js';
 import { cercaOFF, prodottoOFF } from './off.js';
+import { scannerSupportato, avviaScanner } from './scanner.js';
 
 // ---------- utilità ----------
 const $ = (s, el = document) => el.querySelector(s);
@@ -168,7 +169,7 @@ async function renderLocali() {
   const candidati = [...stato.personali, ...stato.base];
   const trovati = candidati
     .map((a) => {
-      const testo = normalizza(`${a.nome} ${a.marca || ''}`);
+      const testo = normalizza(`${a.nome} ${a.marca || ''} ${a.codice || ''}`);
       if (!parole.every((p) => testo.includes(p))) return null;
       let punti = 0;
       if (normalizza(a.nome).startsWith(parole[0])) punti -= 10;
@@ -195,26 +196,94 @@ async function cercaOnline(e) {
     return;
   }
   $('#q').blur();
+  if (/^\d{8,14}$/.test(testo)) return cercaCodice(testo);
   offController?.abort();
   offController = new AbortController();
-  const signal = offController.signal;
-  const isCodice = /^\d{8,14}$/.test(testo);
-  box.innerHTML = `<p class="vuoto">${isCodice ? 'Cerco il codice a barre…' : 'Cerco su Open Food Facts…'}</p>`;
+  box.innerHTML = '<p class="vuoto">Cerco su Open Food Facts…</p>';
   try {
-    let lista;
-    if (isCodice) {
-      const p = await prodottoOFF(testo, signal);
-      lista = p ? [p] : [];
-    } else {
-      lista = await cercaOFF(testo, signal);
-    }
+    const lista = await cercaOFF(testo, offController.signal);
     box.innerHTML = lista.length
       ? `<h3 class="gruppo-titolo">Open Food Facts</h3><ul class="lista">${lista.map((a) => rigaAlimento(a, 'per 100 g')).join('')}</ul>`
       : `<p class="vuoto">Nessun prodotto trovato su Open Food Facts.</p>`;
-    if (isCodice && lista.length === 1) apriPorzione(lista[0]);
   } catch (err) {
     if (err.name === 'AbortError') return;
     box.innerHTML = `<p class="vuoto">Ricerca non riuscita: ${esc(err.message)}</p>`;
+  }
+}
+
+// ---------- codici a barre ----------
+// Ricerca a cascata: 1) alimenti salvati sul telefono  2) Open Food Facts
+// 3) se non trovato, l'utente crea l'alimento collegato al codice: la volta dopo è al punto 1.
+function schedaCodiceMancante(codice, motivo) {
+  return `<div class="card vuoto-codice">
+    <p>${motivo}</p>
+    <p class="nota">Codice ${esc(codice)}. Copia i valori dalla tabella nutrizionale sulla confezione:
+    dalla prossima scansione lo troverai subito, anche offline.</p>
+    <button type="button" class="btn btn-pieno btn-largo" data-azione="crea-da-codice">Crea alimento con questo codice</button>
+  </div>`;
+}
+
+async function cercaCodice(codice) {
+  const box = $('#risultati-off');
+  $('#q').value = codice;
+  renderLocali();
+
+  const locale = stato.personali.find((a) => a.codice === codice);
+  if (locale) {
+    box.innerHTML = '';
+    return apriPorzione(locale);
+  }
+
+  stato.bozza = { codice, per100: {} };
+  if (!navigator.onLine) {
+    box.innerHTML = schedaCodiceMancante(codice, 'Sei offline e questo codice non è tra i tuoi alimenti.');
+    return;
+  }
+
+  offController?.abort();
+  offController = new AbortController();
+  box.innerHTML = '<p class="vuoto">Cerco il codice a barre…</p>';
+  try {
+    const p = await prodottoOFF(codice, offController.signal);
+    if (p && p.per100.kcal != null) {
+      box.innerHTML = `<h3 class="gruppo-titolo">Open Food Facts</h3><ul class="lista">${rigaAlimento(p, 'per 100 g')}</ul>`;
+      return apriPorzione(p);
+    }
+    if (p) {
+      // prodotto noto ma senza valori: precompilo nome, marca e i valori presenti
+      stato.bozza = { codice, nome: p.nome === '(senza nome)' ? '' : p.nome, marca: p.marca, porzione: p.porzione, per100: p.per100 };
+      box.innerHTML = schedaCodiceMancante(codice, `«${esc(p.nome)}» è su Open Food Facts, ma senza valori nutrizionali.`);
+    } else {
+      box.innerHTML = schedaCodiceMancante(codice, 'Prodotto non presente su Open Food Facts.');
+    }
+  } catch (err) {
+    if (err.name === 'AbortError') return;
+    box.innerHTML = schedaCodiceMancante(codice, `Ricerca online non riuscita: ${esc(err.message)}`);
+  }
+}
+
+let fermaScanner = null;
+async function apriScanner() {
+  if (!(await scannerSupportato())) {
+    toast('Questo browser non legge i codici a barre: scrivi il numero sotto il codice e premi Cerca.');
+    $('#q').focus();
+    return;
+  }
+  const dlg = $('#dlg-scanner');
+  $('#scan-msg').textContent = 'Inquadra il codice a barre';
+  dlg.showModal();
+  try {
+    const ferma = await avviaScanner($('#scan-video'), (codice) => {
+      navigator.vibrate?.(80);
+      dlg.close();
+      cercaCodice(codice);
+    });
+    if (dlg.open) fermaScanner = ferma;
+    else ferma(); // chiuso mentre la fotocamera si avviava
+  } catch (err) {
+    $('#scan-msg').textContent = err.name === 'NotAllowedError'
+      ? 'Permesso fotocamera negato: abilitalo nelle impostazioni del browser per questo sito.'
+      : `Fotocamera non disponibile (${err.message}).`;
   }
 }
 
@@ -321,22 +390,26 @@ async function renderAlimenti() {
     <p class="nota">Modificare o eliminare un alimento non cambia le voci già registrate nel diario.</p>`;
 }
 
-function apriAlimento(alimento = null) {
+/** alimento: da modificare; bozza: valori iniziali per uno nuovo (es. dal codice a barre). */
+function apriAlimento(alimento = null, bozza = null) {
   stato.alimentoInModifica = alimento;
   const f = $('#form-alimento');
   f.reset();
   $('#ali-titolo').textContent = alimento ? 'Modifica alimento' : 'Nuovo alimento';
   $('#ali-errore').textContent = '';
-  if (alimento) {
-    f.nome.value = alimento.nome;
-    f.marca.value = alimento.marca || '';
-    f.porzione.value = alimento.porzione ? fmt(alimento.porzione, 1) : '';
+  const src = alimento ?? bozza;
+  if (src) {
+    f.nome.value = src.nome || '';
+    f.marca.value = src.marca || '';
+    f.porzione.value = src.porzione ? fmt(src.porzione, 1) : '';
+    f.codice.value = src.codice || '';
     for (const n of NUTRIENTI) {
-      const v = alimento.per100[n.k];
-      f[n.k].value = v == null ? '' : String(v).replace('.', ',');
+      const v = src.per100?.[n.k];
+      f[n.k].value = v == null ? '' : fmt(v, 2).replace(/\./g, '');
     }
   }
   $('#dlg-alimento').showModal();
+  if (bozza && !f.nome.value) f.nome.focus();
 }
 
 async function salvaAlimento(e) {
@@ -367,15 +440,25 @@ async function salvaAlimento(e) {
   const porzione = parseNum(f.porzione.value);
   if (Number.isNaN(porzione) || (porzione != null && porzione <= 0)) return errore('Porzione non valida.');
 
+  const codice = f.codice.value.replace(/\s/g, '');
+  if (codice && !/^\d{8,14}$/.test(codice)) return errore('Il codice a barre deve avere da 8 a 14 cifre.');
+
   const vecchio = stato.alimentoInModifica;
-  await db.put('alimenti', {
+  const nuovo = {
     id: vecchio?.id ?? `custom:${nuovoId()}`,
-    nome, marca: f.marca.value.trim(), fonte: 'custom', porzione, per100,
+    nome, marca: f.marca.value.trim(), fonte: 'custom', porzione, codice: codice || null, per100,
     creato: vecchio?.creato ?? Date.now(), modificato: Date.now(),
-  });
+  };
+  await db.put('alimenti', nuovo);
   $('#dlg-alimento').close();
   toast(vecchio ? 'Alimento aggiornato' : 'Alimento creato');
-  renderAlimenti();
+  await renderAlimenti();
+  // creato dalla schermata Aggiungi (es. dopo una scansione): si passa subito alla porzione
+  if (!vecchio && stato.vista === 'aggiungi') {
+    $('#risultati-off').innerHTML = '';
+    renderLocali();
+    apriPorzione(nuovo);
+  }
 }
 
 async function eliminaAlimento(id) {
@@ -406,7 +489,14 @@ function collegaEventi() {
       case 'modifica-ali': return apriAlimento(registro.get(d.id));
       case 'vedi-ali': return apriPorzione(registro.get(d.id));
       case 'elimina-ali': return eliminaAlimento(d.id);
+      case 'scansiona': return apriScanner();
+      case 'crea-da-codice': return apriAlimento(null, stato.bozza);
     }
+  });
+
+  $('#dlg-scanner').addEventListener('close', () => {
+    fermaScanner?.();
+    fermaScanner = null;
   });
 
   // chiusura del foglio toccando lo sfondo

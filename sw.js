@@ -1,6 +1,6 @@
 // Service worker: rende l'app utilizzabile offline.
 // Incrementa VERSIONE a ogni rilascio per aggiornare la cache.
-const VERSIONE = 'nutriapp-v1';
+const VERSIONE = 'nutriapp-v2';
 
 const FILE_APP = [
   './',
@@ -10,6 +10,7 @@ const FILE_APP = [
   'js/db.js',
   'js/nutrienti.js',
   'js/off.js',
+  'js/scanner.js',
   'data/alimenti-base.json',
   'manifest.webmanifest',
   'icons/icon.svg',

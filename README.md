@@ -11,6 +11,7 @@ js/app.js                interfaccia e logica
 js/db.js                 wrapper IndexedDB (store: alimenti, diario)
 js/nutrienti.js          nutrienti, scala per 100 g -> porzione, formattazione
 js/off.js                client Open Food Facts
+js/scanner.js            lettore codici a barre (API nativa BarcodeDetector)
 data/alimenti-base.json  alimenti comuni (valori indicativi per 100 g)
 sw.js                    service worker (offline)
 manifest.webmanifest     installazione come app
@@ -37,3 +38,9 @@ Qualsiasi hosting statico: GitHub Pages, Netlify, Cloudflare Pages. Si carica la
 
 ## Aggiornamenti
 A ogni rilascio incrementa `VERSIONE` in `sw.js` (es. `nutriapp-v2`), altrimenti i telefoni restano sulla versione in cache.
+
+## Codici a barre
+- Lettura con fotocamera tramite `BarcodeDetector` nativo: funziona su Chrome per Android, **non** su Safari/iPhone
+  (lì si scrive il numero a mano). Ogni lettura deve ripetersi 2 volte e passare il controllo della cifra GTIN.
+- Ricerca a cascata: alimenti salvati sul telefono -> Open Food Facts -> «Crea alimento con questo codice».
+  Un alimento creato con il codice viene trovato subito alle scansioni successive, anche offline.

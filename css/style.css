@@ -210,3 +210,29 @@ dialog.sheet h2 { margin: 0; font-size: 1.15rem; }
   font-size: .9rem; max-width: calc(100% - 32px); transition: .2s; z-index: 20;
 }
 .toast.vis { opacity: 1; transform: translate(-50%, 0); }
+
+/* ---- Scanner ---- */
+.btn-scan { display: flex; align-items: center; justify-content: center; gap: 8px; }
+.btn-scan span { font-size: 1.2rem; }
+dialog.scanner {
+  width: 100vw; height: 100dvh; max-width: none; max-height: none;
+  margin: 0; padding: 0; border: 0; background: #000; color: #fff;
+}
+dialog.scanner::backdrop { background: #000; }
+.scanner video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.mirino {
+  position: absolute; left: 50%; top: 45%; transform: translate(-50%, -50%);
+  width: min(80vw, 420px); height: min(40vw, 210px);
+  border: 3px solid rgb(255 255 255 / .9); border-radius: 14px;
+  box-shadow: 0 0 0 100vmax rgb(0 0 0 / .45);
+}
+.scan-msg {
+  position: absolute; left: 16px; right: 16px; top: calc(45% + min(20vw, 105px) + 20px);
+  text-align: center; margin: 0; font-weight: 600; text-shadow: 0 1px 3px #000;
+}
+.scan-chiudi {
+  position: absolute; left: 50%; transform: translateX(-50%);
+  bottom: calc(24px + env(safe-area-inset-bottom)); min-width: 160px;
+  background: rgb(255 255 255 / .95); color: #111; border: 0;
+}
+.vuoto-codice p { margin: 0 0 10px; }

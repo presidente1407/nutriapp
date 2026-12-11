@@ -44,6 +44,9 @@
         <input id="q" type="search" placeholder="Cerca alimento o codice a barre" autocomplete="off" enterkeyhint="search">
         <button type="submit" class="btn">Cerca</button>
       </form>
+      <button type="button" class="btn btn-largo btn-scan" data-azione="scansiona">
+        <span aria-hidden="true">▥</span> Scansiona codice a barre
+      </button>
       <p class="nota">Mentre scrivi cerco tra i tuoi alimenti. Premi <b>Cerca</b> per Open Food Facts.</p>
       <div id="risultati-locali"></div>
       <div id="risultati-off"></div>
@@ -92,6 +95,7 @@
       <label class="campo"><span>Nome *</span><input name="nome" required autocomplete="off"></label>
       <label class="campo"><span>Marca</span><input name="marca" autocomplete="off"></label>
       <label class="campo"><span>Porzione tipica (g)</span><input name="porzione" inputmode="decimal" autocomplete="off"></label>
+      <label class="campo"><span>Codice a barre</span><input name="codice" inputmode="numeric" autocomplete="off" maxlength="14"></label>
       <p class="sotto">Valori per 100 g</p>
       <div id="ali-campi" class="griglia"></div>
       <p class="errore" id="ali-errore" role="alert"></p>
@@ -100,6 +104,14 @@
         <button type="submit" class="btn btn-pieno">Salva</button>
       </div>
     </form>
+  </dialog>
+
+  <!-- Scanner codici a barre -->
+  <dialog id="dlg-scanner" class="scanner" aria-label="Scansione codice a barre">
+    <video id="scan-video" playsinline muted></video>
+    <div class="mirino" aria-hidden="true"></div>
+    <p class="scan-msg" id="scan-msg" role="status">Inquadra il codice a barre</p>
+    <button type="button" class="btn scan-chiudi" data-chiudi>Annulla</button>
   </dialog>
 
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
